@@ -49,6 +49,16 @@ resource "google_identity_platform_config" "this" {
     enabled_providers = var.mfa == "OFF" ? null : ["PHONE_SMS"]
   }
 
+  # Only listed countries can receive SMS. This limits fake sign-ups that run up SMS costs.
+  dynamic "sms_region_config" {
+    for_each = var.sms_allowed_regions == null ? [] : [1]
+    content {
+      allowlist_only {
+        allowed_regions = var.sms_allowed_regions
+      }
+    }
+  }
+
   dynamic "blocking_functions" {
     for_each = length(var.blocking_functions) > 0 ? [1] : []
 

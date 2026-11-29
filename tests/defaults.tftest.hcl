@@ -68,6 +68,38 @@ run "test_anonymous_off_default" {
   }
 }
 
+run "test_sms_regions_unrestricted_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(google_identity_platform_config.this[0].sms_region_config) == 0
+    error_message = "No SMS region policy must be set unless sms_allowed_regions is given."
+  }
+}
+
+run "test_sms_regions_allowlist" {
+  command = plan
+
+  variables {
+    sms_allowed_regions = ["US", "IN"]
+  }
+
+  assert {
+    condition     = one(google_identity_platform_config.this[0].sms_region_config[0].allowlist_only).allowed_regions == tolist(["US", "IN"])
+    error_message = "Only the listed countries must be allowed."
+  }
+}
+
+run "test_sms_regions_validation" {
+  command = plan
+
+  variables {
+    sms_allowed_regions = ["usa"]
+  }
+
+  expect_failures = [var.sms_allowed_regions]
+}
+
 run "test_mfa_off_maps_to_disabled" {
   command = plan
 
