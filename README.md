@@ -4,6 +4,7 @@ Identity Platform project configuration with sign-in providers, authorized domai
 
 ## Opinions
 
+- SMS goes to any country unless `sms_allowed_regions` is set. Set it whenever phone or SMS multi-factor sign-in is on, so attackers cannot trigger SMS to premium numbers abroad.
 - Email/password sign-in is on; `email_link = true` switches the email provider to passwordless (no password required). Phone and anonymous sign-in are off.
 - Duplicate emails are not allowed.
 - Anonymous users are automatically deleted.
@@ -95,6 +96,7 @@ No modules.
 | <a name="input_labels"></a> [labels](#input\_labels) | Labels reported through the labels output. Identity Platform configuration takes no labels, so they are not applied to any resource. | `map(string)` | `{}` | no |
 | <a name="input_mfa"></a> [mfa](#input\_mfa) | Multi-factor authentication state: OFF, ENABLED or MANDATORY. When not OFF, PHONE\_SMS is the enabled provider. | `string` | `"OFF"` | no |
 | <a name="input_sign_in"></a> [sign\_in](#input\_sign\_in) | Sign-in providers. email: email/password sign-in; email\_link: passwordless email-link sign-in (requires email); anonymous: anonymous sign-in; phone: phone number sign-in. | <pre>object({<br/>    email      = optional(bool, true)<br/>    email_link = optional(bool, false)<br/>    anonymous  = optional(bool, false)<br/>    phone      = optional(bool, false)<br/>  })</pre> | `{}` | no |
+| <a name="input_sms_allowed_regions"></a> [sms\_allowed\_regions](#input\_sms\_allowed\_regions) | Countries that can receive SMS (phone sign-in and SMS multi-factor), as two-letter codes such as US or IN. Any other country is refused. Set this whenever phone or SMS sign-in is on: it stops attackers from triggering SMS to premium numbers abroad. Null allows every country. | `list(string)` | `null` | no |
 
 ## Outputs
 

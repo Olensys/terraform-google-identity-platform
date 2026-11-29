@@ -60,6 +60,20 @@ variable "authorized_domains" {
   }
 }
 
+variable "sms_allowed_regions" {
+  description = "Countries that can receive SMS (phone sign-in and SMS multi-factor), as two-letter codes such as US or IN. Any other country is refused. Set this whenever phone or SMS sign-in is on: it stops attackers from triggering SMS to premium numbers abroad. Null allows every country."
+  type        = list(string)
+  default     = null
+  validation {
+    condition     = var.sms_allowed_regions == null || alltrue([for r in coalesce(var.sms_allowed_regions, []) : can(regex("^[A-Z]{2}$", r))])
+    error_message = "Every entry in sms_allowed_regions must be a two-letter uppercase country code such as US."
+  }
+  validation {
+    condition     = var.sms_allowed_regions == null || length(coalesce(var.sms_allowed_regions, [])) > 0
+    error_message = "sms_allowed_regions must list at least one country, or be null to allow all."
+  }
+}
+
 variable "mfa" {
   description = "Multi-factor authentication state: OFF, ENABLED or MANDATORY. When not OFF, PHONE_SMS is the enabled provider."
   type        = string
